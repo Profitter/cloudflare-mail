@@ -132,14 +132,6 @@ jobs:
           
           echo "✅ Environment setup completed."
 
-      - name: 🔎 Debug domain binding
-        working-directory: ./mail-worker
-        run: |
-          echo "--- generated domain line ---"
-          grep '^domain' wrangler-action.toml | sed 's/rx98\.qzz\.io/DOMAIN_PRESENT/g' || true
-          echo "--- worker secret names ---"
-          pnpm wrangler secret list -c wrangler-action.toml 2>&1 | head -40 || true
-
       - name: ⚡ Set up KV database
         working-directory: ./mail-worker
         run: |
@@ -238,23 +230,6 @@ jobs:
           
           echo "worker_url=$WORKER_URL" >> $GITHUB_OUTPUT
           echo "✅ Setup completed."
-
-      - name: 🔎 Debug worker domain binding (post-deploy)
-        working-directory: ./mail-worker
-        continue-on-error: true
-        run: |
-          echo "--- worker settings: domain binding ---"
-          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$NAME/settings" \
-            | jq -c '{success, errors, domain: [.result.bindings[]? | select(.name=="domain") | {name,type,text,json}]}'
-
-      - name: 🔎 Debug zone workers routes
-        continue-on-error: true
-        run: |
-          echo "--- workers routes in rx98.qzz.io ---"
-          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/zones/638cc9ddebaa19b1ea7318c553936578/workers/routes" \
-            | jq -c '{success, errors, routes: [.result[]? | select(.pattern | test("mail\\.rx98\\.qzz\\.io")) | {id,pattern,script}]}'
 
       - name: ♻️ Initialize database
         run: |
