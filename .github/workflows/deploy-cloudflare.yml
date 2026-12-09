@@ -132,6 +132,14 @@ jobs:
           
           echo "✅ Environment setup completed."
 
+      - name: 🔎 Debug domain binding
+        working-directory: ./mail-worker
+        run: |
+          echo "--- generated domain line ---"
+          grep '^domain' wrangler-action.toml | sed 's/rx98\.qzz\.io/DOMAIN_PRESENT/g' || true
+          echo "--- worker secret names ---"
+          pnpm wrangler secret list -c wrangler-action.toml 2>&1 | head -40 || true
+
       - name: ⚡ Set up KV database
         working-directory: ./mail-worker
         run: |
