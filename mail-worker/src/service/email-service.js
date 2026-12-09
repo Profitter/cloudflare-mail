@@ -459,7 +459,8 @@ const emailService = {
 
 			//发件被禁用
 			if (roleRow.sendType === 'internal' && !allInternal) {
-				throw new BizError(t('onlyInternalSend'), 403);
+				const debugDomains = [...receiveEmail, ...ccEmail, ...bccEmail].map(email => '@' + emailUtils.getDomain(email));
+				throw new BizError(`${t('onlyInternalSend')} [domainList=${JSON.stringify(domainList)} domains=${JSON.stringify(debugDomains)}]`, 403);
 			}
 
 		}
